@@ -62,15 +62,18 @@ def step_components(order, step):
     ]
 
 
-def recognize(points, epsilon):
-    """Return a status and, when compatible, a compact description."""
+def preprocess_points(points, epsilon):
+    """Return centered complex points in input order and the scaled error bound.
+
+    Both use the larger of the maximum centered radius and epsilon as their
+    unit of length. This keeps both bounded by one, even for coincident points.
+    """
     xy = np.asarray(points, dtype=float)
     if xy.ndim != 2 or xy.shape[1] != 2 or len(xy) < 3:
         raise ValueError("provide at least three (x, y) points")
     if not np.isfinite(xy).all() or not np.isfinite(epsilon) or epsilon <= 0:
         raise ValueError("coordinates must be finite and epsilon positive")
 
-    n = len(xy)
     # Remove the translation before scaling. Half-sums avoid overflow.
     midpoint = 0.5 * xy.min(axis=0) + 0.5 * xy.max(axis=0)
     xy = xy - midpoint
@@ -78,13 +81,19 @@ def recognize(points, epsilon):
     xy /= scale
     xy -= xy.mean(axis=0)
     centered = xy[:, 0] + 1j * xy[:, 1]
-    radius = np.max(np.abs(centered))
     epsilon /= scale
-    if radius == 0 or epsilon >= radius:
-        return {"status": "inconclusive"}
-    centered /= radius
-    epsilon /= radius
+    unit = max(np.max(np.abs(centered)), epsilon)
+    return centered / unit, epsilon / unit
 
+
+def recognize(points, epsilon):
+    """Return a status and, when compatible, a compact description."""
+    centered, epsilon = preprocess_points(points, epsilon)
+    # The error reaches or exceeds the maximum centered radius.
+    if epsilon >= 1:
+        return {"status": "inconclusive"}
+
+    n = len(centered)
     b = 2 * (n - 1) * epsilon / n
     m = np.min(np.abs(centered))
     if m * np.sin(np.pi / n) - b <= TOLERANCE:

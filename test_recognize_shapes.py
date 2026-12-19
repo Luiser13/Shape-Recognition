@@ -4,7 +4,21 @@ import unittest
 
 import numpy as np
 
-from recognize_shapes import recognize, step_components
+from recognize_shapes import preprocess_points, recognize, step_components
+
+
+class PreprocessingTests(unittest.TestCase):
+    def test_points_and_error_share_the_same_scale(self):
+        points = [[5, 1], [9, 1], [7, 4]]
+        centered, epsilon = preprocess_points(points, 0.25)
+        expected = np.array([-2 - 1j, 2 - 1j, 2j]) / np.sqrt(5)
+        np.testing.assert_allclose(centered, expected)
+        self.assertAlmostEqual(epsilon, 0.25 / np.sqrt(5))
+
+    def test_coincident_points_have_a_finite_scale(self):
+        centered, epsilon = preprocess_points([[2, 3]] * 4, 0.01)
+        np.testing.assert_array_equal(centered, np.zeros(4))
+        self.assertEqual(epsilon, 1)
 
 
 class RecognitionTests(unittest.TestCase):
