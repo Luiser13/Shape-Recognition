@@ -6,6 +6,10 @@ from scipy.optimize import linear_sum_assignment
 from preprocessing import RESIDUAL_MARGIN, center_points
 
 
+class ReconstructionError(ValueError):
+    """The input is valid but has no representable least-squares polygon."""
+
+
 def roots_of_unity(n):
     """Return the n roots in counterclockwise order, starting at one."""
     return np.exp(2j * np.pi * np.arange(n) / n)
@@ -68,13 +72,20 @@ def reconstruct(points):
     Return vertices in input order and distances in the original units.
     The least-squares fit alone cannot rule out a given per-vertex error.
     """
-    centered, center, scale = center_points(points)
+    return reconstruct_centered(*center_points(points))
+
+
+def reconstruct_centered(centered, center, scale, *, order=None):
+    """Fit centered points, optionally reusing their angular order."""
     if not np.any(centered):
-        raise ValueError("coincident points have no best polygon of positive radius")
+        raise ReconstructionError(
+            "coincident points have no best polygon of positive radius"
+        )
 
     n = len(centered)
     roots = roots_of_unity(n)
-    order, _ = angular_order(centered)
+    if order is None:
+        order, _ = angular_order(centered)
     fitted, radius, error, worst = _fit_order(centered, roots, order)
 
     # Below this limit any better fit must have the same cyclic order.
@@ -89,9 +100,9 @@ def reconstruct(points):
             radius, error, worst = scale * np.array([radius, error, worst])
             vertices = center + scale * np.column_stack((fitted.real, fitted.imag))
     except FloatingPointError as exc:
-        raise ValueError("the fit exceeds the floating-point range") from exc
+        raise ReconstructionError("the fit exceeds the floating-point range") from exc
     if radius == 0:
-        raise ValueError("the fitted radius is too small to represent")
+        raise ReconstructionError("the fitted radius is too small to represent")
     return {
         "center": center.tolist(),
         "radius": float(radius),

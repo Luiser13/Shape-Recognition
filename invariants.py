@@ -42,7 +42,11 @@ def recognize_invariants(points, epsilon):
     Only 'incompatible' rules out a fit. A 'candidate' passes every check
     but still needs a geometric fit to confirm regularity.
     """
-    centered, epsilon = preprocess_points(points, epsilon)
+    return check_invariants(*preprocess_points(points, epsilon))
+
+
+def check_invariants(centered, epsilon):
+    """Check normalized measurements without repeating preprocessing."""
     if epsilon >= 1:
         return {"status": "inconclusive", "reason": "unresolved_radius"}
 

@@ -27,11 +27,20 @@ def center_points(points, *, minimum_scale=0.0):
     return centered, midpoint + scale * offset, scale
 
 
-def preprocess_points(points, epsilon):
-    """Scale centered points and epsilon by the larger of radius and epsilon."""
+def normalize_measurements(centered, scale, epsilon):
+    """Put centered points and the original error bound in the same units."""
     if not np.isfinite(epsilon) or epsilon <= 0:
         raise ValueError("epsilon must be finite and positive")
-    centered, _, scale = center_points(points, minimum_scale=epsilon)
+    # Avoid overflow when epsilon is much larger than the coordinate scale.
+    if epsilon > scale:
+        centered = centered * (scale / epsilon)
+        scale = epsilon
     epsilon /= scale
     unit = max(np.max(np.abs(centered)), epsilon)
     return centered / unit, epsilon / unit
+
+
+def preprocess_points(points, epsilon):
+    """Scale centered points and epsilon by the larger of radius and epsilon."""
+    centered, _, scale = center_points(points)
+    return normalize_measurements(centered, scale, epsilon)
