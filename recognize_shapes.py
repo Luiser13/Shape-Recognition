@@ -65,8 +65,8 @@ def step_components(order, step):
 def preprocess_points(points, epsilon):
     """Return centered complex points in input order and the scaled error bound.
 
-    Both use the larger of the maximum centered radius and epsilon as their
-    unit of length. This keeps both bounded by one, even for coincident points.
+    Divide both by the larger of epsilon and the maximum distance to the
+    centroid. The divisor stays positive even when all points coincide.
     """
     xy = np.asarray(points, dtype=float)
     if xy.ndim != 2 or xy.shape[1] != 2 or len(xy) < 3:
@@ -89,7 +89,7 @@ def preprocess_points(points, epsilon):
 def recognize(points, epsilon):
     """Return a status and, when compatible, a compact description."""
     centered, epsilon = preprocess_points(points, epsilon)
-    # The error reaches or exceeds the maximum centered radius.
+    # A scaled epsilon of one means the error bound covers the full radius.
     if epsilon >= 1:
         return {"status": "inconclusive"}
 

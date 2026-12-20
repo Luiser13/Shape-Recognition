@@ -1,5 +1,8 @@
 # Shape Recognition
 
-Given an unordered set of points in the plane, can we recover a polygon’s vertex order and tell whether the points could come from a regular polygon when the measurements contain error?
+Could $n$ points in any order be the vertices of a regular $n$-gon?
+Each measured point must lie less than $\varepsilon$ from a different vertex.
 
-We use permutations and group actions to study vertex orderings, then use polynomial invariants to recognize regular polygons and analyze how measurement error affects the result.
+We use group actions to describe which vertex orders trace the boundary or
+a regular star. For exact coordinates, [centered power sums](docs/invariants.md)
+let us check regularity without sorting the points.

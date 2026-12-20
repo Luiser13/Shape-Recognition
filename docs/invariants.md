@@ -1,72 +1,75 @@
-# Why the power sums detect a regular polygon
+# Regular polygons and centered power sums
 
-For $n \geq 3$, represent each point by $z_j=x_j+i y_j$. Subtract the
-centroid to remove translation, then take powers and sum over all points.
+For $n\geq 3$ points $z_j=x_j+i y_j$, define the centered coordinates
+$w_j$ and their power sums $p_k$ by
 
 $$
 w_j=z_j-\frac{1}{n}\sum_{\ell=1}^{n}z_\ell,
 \qquad p_k=\sum_{j=1}^{n} w_j^k.
 $$
 
-**Exact criterion.** If the points are not all identical, they form the
-vertices of a regular $n$-gon exactly when $p_2=\cdots=p_{n-1}=0$.
-Centering already gives $p_1=0$.
+Assume at least two points differ. The points form a regular $n$-gon
+if and only if $p_2=\cdots=p_{n-1}=0$. Centering gives $p_1=0$ for any input.
 
-## Why both directions hold
+Consider an equilateral triangle with vertices $1,\zeta,\zeta^2$,
+where $\zeta=e^{2\pi i/3}$. Add its center $0$ as a fourth point.
+These four points give $p_2=0$ and $p_3=1+1+1+0=3$.
+For a square, both sums vanish.
 
-For a regular polygon, the centered vertices are $a\omega^j$ for
-$j=0,\ldots,n-1$, where $a\ne 0$ and $\omega=e^{2\pi i/n}$.
-For $1\leq k<n$, the ratio $\omega^k$ differs from one, so
+The criterion assumes exact arithmetic. Measurement error and rounding
+can both produce nonzero sums for a regular polygon.
+
+## Proof
+
+The centered vertices of a regular $n$-gon are $a\omega^j$ for
+$j=0,\ldots,n-1$, where $a\ne0$ and $\omega=e^{2\pi i/n}$.
+For $1\leq k<n$, the geometric series has ratio $\omega^k\ne1$, so
 
 $$
 p_k=a^k\frac{1-\omega^{kn}}{1-\omega^k}=0.
 $$
 
-Conversely, let $e_k$ be the elementary symmetric polynomials in the
-centered vertices, with $e_0=1$. Newton's identities give
+At degree $n$, every term equals $a^n$, so $p_n=na^n\ne0$.
+
+Conversely, suppose $p_1=\cdots=p_{n-1}=0$. Let $e_0=1$ and let
+$e_k$ denote the elementary symmetric polynomial of degree $k$ in the
+$w_j$. Newton's identities give
 
 $$
 k e_k=\sum_{r=1}^k(-1)^{r-1}e_{k-r}p_r.
 $$
 
-If $p_1,\ldots,p_{n-1}$ vanish, so do $e_1,\ldots,e_{n-1}$. Hence
+For $1\leq k<n$, every term on the right vanishes, so $e_k=0$.
+Expanding the polynomial with roots $w_j$ gives
 
 $$
 \prod_{j=1}^n(t-w_j)=t^n+(-1)^n e_n=t^n-c.
 $$
 
-If $c=0$, all the points coincide. Otherwise choose $a$ with $a^n=c$.
-The roots are exactly the $n$ distinct points $a\omega^j$, equally spaced
-on a circle. This also explains why we stop before $p_n=na^n$.
+If $c=0$, all points coincide. Otherwise choose $a$ with $a^n=c$.
+The roots $a\omega^j$ are distinct and equally spaced on a circle.
 
-## What stays invariant
+## Symmetries
 
-Permuting the points leaves each sum unchanged. A transformation
-$z_j\mapsto b+\lambda z_j$ sends $p_k$ to $\lambda^k p_k$.
-Thus any nonzero common scale preserves the zero test, including the
-normalization in our preprocessing. A rotation through $\theta$ multiplies
-$p_k$ by $e^{ik\theta}$, so $|p_k|^2$ is a rotation-invariant polynomial in
-the real coordinates. This squared magnitude uses complex conjugation
-and lies outside the ring of polynomials in the $z_j$ alone.
+Reordering the points leaves each sum unchanged. Centering cancels
+translations. Rescaling by $\lambda\ne0$ multiplies $p_k$ by $\lambda^k$
+and preserves which sums vanish.
 
-## Which equations vanish?
+A rotation through $\theta$ multiplies $p_k$ by $e^{ik\theta}$ and
+preserves $|p_k|^2$. For $2\leq k\leq n$, this squared magnitude is a
+polynomial in the real coordinates $x_j,y_j$. It depends on complex
+conjugates, so it lies outside $\mathbb{C}[z_1,\ldots,z_n]$.
 
-Any polynomial in the $z_j$ invariant under translations and permutations
-can be evaluated on the centered coordinates and is symmetric in them.
-By the fundamental theorem of symmetric polynomials and Newton's identities,
-it belongs to $A=\mathbb{C}[p_2,\ldots,p_n]$. Conversely, each generator
-has both invariances.
+## The vanishing ideal
 
-In $A$, the ideal of polynomials vanishing on every regular polygon is
-$I=(p_2,\ldots,p_{n-1})$. Indeed, modulo $I$ only a polynomial in $p_n$
-remains. On regular polygons $p_n=na^n$ takes every nonzero complex value,
-so this remaining polynomial vanishes identically if it vanishes on all
-regular polygons. Thus $A/I$ is a polynomial ring in one variable.
+The ring of polynomials in the $z_j$ invariant under translations and
+permutations is $A=\mathbb{C}[p_2,\ldots,p_n]$. Each generator has both
+symmetries. Conversely, any such polynomial $f$ satisfies $f(z)=f(w)$.
+The fundamental theorem of symmetric polynomials expresses $f(w)$ in
+terms of the $e_k$. Newton's identities and $p_1=0$ then give $f\in A$.
 
-## Why check more than the second power?
-
-For example, the vertices of an equilateral triangle on the unit circle
-at $1,\omega,\omega^2$ with $\omega=e^{2\pi i/3}$, plus its center,
-give $p_2=0$ but $p_3=3$. The second power alone would miss this case.
-For measured points, a nonzero sum can also come from measurement error.
-The exact criterion alone cannot tell these cases apart.
+Every polynomial in $I=(p_2,\ldots,p_{n-1})$ vanishes on regular $n$-gons.
+If $f\in A$ vanishes on all regular $n$-gons, reduce $f$ modulo $I$ to
+obtain $g(p_n)$. Since $p_n=na^n$ takes every nonzero complex value,
+$g$ has infinitely many roots. Thus $g=0$ and $f\in I$. The vanishing
+ideal in $A$ is therefore $I$, with $A/I\cong\mathbb{C}[p_n]$.
