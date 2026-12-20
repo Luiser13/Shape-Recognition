@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from preprocessing import RESIDUAL_MARGIN, preprocess_points
+
 
 def power_sums(centered):
     """Yield (k, sum(centered**k)) for 2 <= k < n.
@@ -32,3 +34,37 @@ def bounded_power_sums(centered, epsilon):
         factors += mean_radius ** (k - 1)
         # Squaring tiny factors directly can round the whole norm to zero.
         yield k, value, error_limit * np.hypot.reduce(factors)
+
+
+def recognize_invariants(points, epsilon):
+    """Screen unordered points using their radii and centered power sums.
+
+    Only 'incompatible' rules out a fit. A 'candidate' passes every check
+    but still needs a geometric fit to confirm regularity.
+    """
+    centered, epsilon = preprocess_points(points, epsilon)
+    if epsilon >= 1:
+        return {"status": "inconclusive", "reason": "unresolved_radius"}
+
+    n = len(centered)
+    rounding = RESIDUAL_MARGIN * n
+    # The spread of the radii cannot exceed the RMS vertex error.
+    radius_gap = np.std(np.abs(centered)) - epsilon
+    if radius_gap > rounding:
+        return {"status": "incompatible", "reason": "radius_spread"}
+
+    borderline = None
+    for k, value, bound in bounded_power_sums(centered, epsilon):
+        # A sum close to zero can still have n terms of magnitude one.
+        margin = rounding * k * max(n, bound)
+        gap = abs(value) - bound
+        if gap > margin:
+            return {"status": "incompatible", "degree": k}
+        if gap >= -margin and borderline is None:
+            borderline = k
+
+    if radius_gap >= -rounding:
+        return {"status": "inconclusive", "reason": "radius_spread"}
+    if borderline is not None:
+        return {"status": "inconclusive", "degree": borderline}
+    return {"status": "candidate"}

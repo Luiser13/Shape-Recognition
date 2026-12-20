@@ -81,3 +81,48 @@ $e_j=d\,\overline{u_j}^{\,k-1}$ with $0<d<\varepsilon$. These errors
 have mean zero. Each linear term $ku_j^{k-1}e_j$ equals $kd$, so
 $p_k=nkd+O(d^2)$. As $\varepsilon$ tends to zero with
 $d/\varepsilon$ tending to one, $|p_k|/B_k$ tends to one.
+
+## Recognition with measured points
+
+The recognizer centers the points and divides both the coordinates and
+$\varepsilon$ by the larger of the maximum centered radius and the error
+bound. If the scaled $\varepsilon$ equals one, the measurement error
+covers the entire radius. The result is `inconclusive`, even when all
+points coincide and every sum vanishes.
+
+### A first check on the radii
+
+The standard deviation of the measured radii cannot exceed $\varepsilon$.
+The mean $m$ minimizes the sum of squared deviations. Taking the true
+radius $|b|$ as another possible value and applying the reverse triangle
+inequality gives
+
+$$
+\frac{1}{n}\sum_j(r_j-m)^2
+\le \frac{1}{n}\sum_j(r_j-|b|)^2
+\le \frac{1}{n}\sum_j|w_j-bu_j|^2
+\le \varepsilon^2.
+$$
+
+This check can rule out points that pass every power sum bound. For
+example, the four points $\pm(1+d),\ \pm i(1-d)$ with $0<d<1$ have
+radii of standard deviation $d$. Here $p_3=0$, $p_2=8d$, and
+$B_2=8\varepsilon\sqrt{1+d^2/4}$. Both sums pass whenever
+$\varepsilon\ge d/\sqrt{1+d^2/4}$, even if $\varepsilon<d$.
+
+### Rounding and decisions
+
+The code compares each measured quantity with its bound after scaling.
+Write $u$ for the gap between one and the next larger double. The
+comparison margin is $64nu$ for the standard deviation and
+$64nu\,k\max(n,B_k)$ for a power sum. Centering and summation involve
+$n$ terms. Raising a point to the $k$th power can amplify small errors
+by a factor of $k$ on the unit disk. The scale $n$ allows for cancellation
+even when the sum is close to zero. The factor 64 is a safety margin.
+The proof above covers measurement error in exact arithmetic and does
+not certify floating-point rounding.
+
+A violation larger than the margin gives `incompatible`. A comparison
+within the margin gives `inconclusive` unless a later check rules out a
+fit. Otherwise the result is `candidate`. Only `incompatible` rejects the
+input. The other two outcomes leave the possibility of a fit open.
