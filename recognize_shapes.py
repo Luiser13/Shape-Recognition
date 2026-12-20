@@ -13,6 +13,7 @@ from math import gcd
 import numpy as np
 from scipy.optimize import linprog
 
+from geometry import angular_order, root_coefficient, roots_of_unity
 from preprocessing import RESIDUAL_MARGIN, preprocess_points
 
 
@@ -22,11 +23,10 @@ TOLERANCE = 1e-8
 def fit_bounds(points, direction_count):
     """Bound the optimum maximum residual in the given cyclic order."""
     n = len(points)
-    roots = np.exp(2j * np.pi * np.arange(n) / n)
+    roots = roots_of_unity(n)
     ones = np.ones(n)
     basis = np.column_stack((ones, 1j * ones, roots, 1j * roots))
-    directions = np.exp(2j * np.pi * np.arange(direction_count)
-                        / direction_count)
+    directions = roots_of_unity(direction_count)
     projections = directions.conj()[:, None]
     coefficients = (projections[:, :, None] * basis).real.reshape(-1, 4)
     target = (projections * points).real.ravel()
@@ -45,7 +45,7 @@ def fit_bounds(points, direction_count):
     # Turn LP dual weights into a lower bound for the Euclidean fit.
     weights = np.maximum(-result.ineqlin.marginals, 0)
     dual = weights.reshape(direction_count, n).T @ directions
-    dual -= dual.mean() + roots * (np.vdot(roots, dual) / n)
+    dual -= dual.mean() + roots * root_coefficient(dual, roots)
     dual /= max(1.0, np.sum(np.abs(dual)))
     lower = np.vdot(dual, points).real
     return lower, upper
@@ -76,11 +76,8 @@ def recognize(points, epsilon):
     if m * np.sin(np.pi / n) - b <= TOLERANCE:
         return {"status": "inconclusive"}
 
-    angles = np.mod(np.angle(centered), 2 * np.pi)
-    order = np.argsort(angles)
-    sorted_angles = angles[order]
-    gaps = np.diff(np.r_[sorted_angles, sorted_angles[0] + 2 * np.pi])
-    if np.min(gaps) <= TOLERANCE:
+    order, min_gap = angular_order(centered)
+    if min_gap <= TOLERANCE:
         return {"status": "inconclusive"}
 
     for direction_count in (8, 16, 32, 64):
