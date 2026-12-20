@@ -1,11 +1,27 @@
-# Shape Recognition
+# Shape recognition
 
-Could $n$ points in any order be the vertices of a regular $n$-gon?
-Each measured point must lie less than $\varepsilon$ from a different vertex.
+Could $n$ points in any order come from a regular $n$-gon?
+Supply at least three finite coordinate pairs and a finite error limit
+$\varepsilon>0$. A polygon fits if it has positive radius and each point
+matches a different vertex at a Euclidean distance less than $\varepsilon$.
 
-We use group actions to describe which vertex orders trace the boundary or
-a regular star. A second method checks the radii and
+The [geometric method](docs/algorithm.md) recovers the boundary order
+when the error is small enough. It describes the convex boundary, regular
+stars and disconnected traversals. The invariant test checks the radii and
 [centered power sums](docs/invariants.md) without sorting the points.
+The combined method runs both tests and tries to reconstruct a polygon.
+
+## Install and test
+
+Run these commands in the repository root with Python 3.12.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest
+```
+
+The [experiment guide](docs/experiments.md) explains how to reproduce
+the [comparison of the three methods](docs/results.md).
 
 ## Run both checks and reconstruct the polygon
 
@@ -35,8 +51,9 @@ order from `reconstruction`. A successful refit gives the reason
 If all points coincide or the fit exceeds numerical range, the result
 includes `reconstruction_error` and sets `reconstruction` to `null`.
 
-Omit `--method` for the original geometric test, or use
-`--method invariants` to check only the radii and power sums.
+Omit `--method` for the geometric test, or use `--method invariants`
+to check only the radii and power sums. All indices start at zero and
+refer to the original input.
 
 ## Check the invariants
 
