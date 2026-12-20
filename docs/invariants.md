@@ -17,7 +17,8 @@ These four points give $p_2=0$ and $p_3=1+1+1+0=3$.
 For a square, both sums vanish.
 
 The criterion assumes exact arithmetic. Measurement error and rounding
-can both produce nonzero sums for a regular polygon.
+can both produce nonzero sums for a regular polygon. The
+[measurement error bounds](error-bounds.md) quantify the first effect.
 
 ## Proof
 
